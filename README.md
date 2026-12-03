@@ -33,7 +33,7 @@ This monorepo tracks my journey through the **freeCodeCamp Frontend Certificatio
 
 | # | Project | Key Highlights | Stack | Status | Link |
 | :---: | :--- | :--- | :--- | :---: | :---: |
-| **01** | **[Currency Converter](./Project%201%20-%20Build%20a%20Currency%20Converter)** | Live FX rates (`ETB` + 160+ currencies), API fallback, 7D/30D/90D SVG trend chart, multi-currency watchlist, `localStorage` offline cache, URL state sync, Vitest suite | `React 19`, `Vite 6`, `Vitest` | Completed | [View Project](./Project%201%20-%20Build%20a%20Currency%20Converter/README.md) |
+| **01** | **Currency Converter** | Live FX rates (`ETB` + 160+ currencies), 7D/30D/90D SVG trend chart, multi-currency watchlist, offline cache, Vitest tests | [Code](./Project%201%20-%20Build%20a%20Currency%20Converter/README.md) · [Live Demo](https://fx-rate-desk.vercel.app) |
 | **02** | **Project 2** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |
 | **03** | **Project 3** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |
 | **04** | **Project 4** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |

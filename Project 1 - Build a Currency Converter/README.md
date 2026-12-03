@@ -1,6 +1,7 @@
 <div align="center">
 
 # 💱 Currency Converter
+**Live Demo:** [fx-rate-desk.vercel.app](https://fx-rate-desk.vercel.app)
 
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
