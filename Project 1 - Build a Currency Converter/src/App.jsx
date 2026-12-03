@@ -8,6 +8,7 @@ import { Header } from './components/Header';
 import { ConverterCard } from './components/ConverterCard';
 import { RateChart } from './components/RateChart';
 import { WatchlistGrid } from './components/WatchlistGrid';
+import { AboutModal } from './components/AboutModal';
 import { Footer } from './components/Footer';
 
 function getSystemTheme() {
@@ -21,6 +22,7 @@ export default function App() {
   const [theme, setTheme] = useLocalStorage('cc_theme_v1', getSystemTheme);
   const [watchlist, setWatchlist] = useLocalStorage('cc_watchlist_v1', DEFAULT_WATCHLIST);
   const [chartDays, setChartDays] = useState(30);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   const { from, to, amount, setFrom, setTo, setAmount, swapCurrencies } = useUrlSync({
     from: 'USD',
@@ -59,6 +61,7 @@ export default function App() {
         theme={theme}
         onToggleTheme={handleToggleTheme}
         onRefresh={refresh}
+        onOpenAbout={() => setAboutOpen(true)}
         loading={loading}
         isStale={isStale}
       />
@@ -103,6 +106,8 @@ export default function App() {
         onAddCurrency={handleAddWatchlist}
         onRemoveCurrency={handleRemoveWatchlist}
       />
+
+      <AboutModal isOpen={aboutOpen} onClose={() => setAboutOpen(false)} />
 
       <Footer />
     </div>

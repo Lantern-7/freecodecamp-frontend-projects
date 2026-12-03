@@ -1,4 +1,4 @@
-export function Header({ theme, onToggleTheme, onRefresh, loading, isStale }) {
+export function Header({ theme, onToggleTheme, onRefresh, onOpenAbout, loading, isStale }) {
   return (
     <header className="app-header">
       <div className="brand">
@@ -14,6 +14,15 @@ export function Header({ theme, onToggleTheme, onRefresh, loading, isStale }) {
           <span className="status-dot" aria-hidden="true" />
           {isStale ? 'Cached' : 'Live'}
         </span>
+
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={onOpenAbout}
+          aria-label="About this project"
+        >
+          About
+        </button>
 
         <button
           type="button"
