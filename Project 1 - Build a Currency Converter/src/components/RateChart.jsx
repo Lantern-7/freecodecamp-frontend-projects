@@ -104,7 +104,7 @@ export function RateChart({ from, to, series, days, loading, error, onDaysChange
 
       <div className="chart-wrapper">
         {loading ? (
-          <div className="chart-empty">Loading {days}-day trend...</div>
+          <div className="skeleton skeleton-chart" aria-label={`Loading ${days}-day trend`} />
         ) : error ? (
           <div className="chart-empty">{error}</div>
         ) : from === to ? (

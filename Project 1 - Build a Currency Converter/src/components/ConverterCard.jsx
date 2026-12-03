@@ -21,6 +21,7 @@ export function ConverterCard({
   onSwap,
 }) {
   const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState(false);
 
   const numericAmount = Number(amount);
   const isValidAmount = amount !== '' && Number.isFinite(numericAmount) && numericAmount >= 0;
@@ -43,6 +44,16 @@ export function ConverterCard({
       await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard errors in unsupported environments
+    }
+  }
+
+  async function handleShare() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShared(true);
+      setTimeout(() => setShared(false), 1800);
     } catch {
       // Ignore clipboard errors in unsupported environments
     }
@@ -121,21 +132,34 @@ export function ConverterCard({
       <div className="result-box" aria-live="polite">
         <div className="result-header">
           <div className="result-value tabular-nums">
-            {loading && convertedValue === null
-              ? 'Loading...'
-              : convertedValue !== null
-                ? formatCurrency(convertedValue, to)
-                : '—'}
+            {loading && convertedValue === null ? (
+              <span className="skeleton skeleton-value" aria-label="Loading conversion" />
+            ) : convertedValue !== null ? (
+              formatCurrency(convertedValue, to)
+            ) : (
+              '—'
+            )}
           </div>
 
-          <button
-            type="button"
-            className="copy-btn"
-            onClick={handleCopy}
-            disabled={convertedValue === null}
-          >
-            {copied ? 'Copied!' : 'Copy'}
-          </button>
+          <div className="result-actions">
+            <button
+              type="button"
+              className="copy-btn"
+              onClick={handleCopy}
+              disabled={convertedValue === null}
+            >
+              {copied ? 'Copied!' : 'Copy'}
+            </button>
+
+            <button
+              type="button"
+              className="copy-btn"
+              onClick={handleShare}
+              title="Copy shareable conversion link"
+            >
+              {shared ? 'Link copied!' : 'Share'}
+            </button>
+          </div>
         </div>
 
         <div className="result-meta tabular-nums">
