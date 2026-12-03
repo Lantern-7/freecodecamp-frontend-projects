@@ -8,6 +8,8 @@
 [![Vitest](https://img.shields.io/badge/Vitest-3.0-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
 [![Testing Library](https://img.shields.io/badge/Testing_Library-React-E33332?style=for-the-badge&logo=testinglibrary&logoColor=white)](https://testing-library.com/)
 [![freeCodeCamp](https://img.shields.io/badge/freeCodeCamp-Project_1-0A0A23?style=for-the-badge&logo=freecodecamp&logoColor=white)](https://www.freecodecamp.org/)
+[![Live on Vercel](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://fx-rate-desk.vercel.app)
+[![Live on Vercel](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://fx-rate-desk.vercel.app)
 
 <p align="center">
   A responsive, portfolio-grade Currency Converter built with <b>React 19</b>, <b>Vite 6</b>, and <b>modern CSS</b>, featuring first-class support for <b>Ethiopian Birr (<code>ETB</code>)</b> alongside 160+ global currencies.
@@ -44,22 +46,17 @@
 
 ## 🏗️ Architecture & Data Flow
 
-```mermaid
-flowchart TD
-    UI["App.jsx (Header, ConverterCard, RateChart, WatchlistGrid)"]
-    Hooks["Custom Hooks<br/>(useExchangeRates, useRateHistory, useUrlSync, useLocalStorage)"]
-    API["src/api/exchangeApi.js"]
-    Primary["Primary: ExchangeRate-API"]
-    Fallback["Fallback: fawazahmed0/currency-api"]
-    Cache["localStorage Cache<br/>(1h Rates | 6h History | 24h Names)"]
-
-    UI <--> Hooks
-    Hooks <--> API
-    Hooks <--> Cache
-    API --> Primary
-    Primary -- "On Failure / Rate Limit" --> Fallback
-    API -- "Offline" --> Cache
+```plaintext
+UI (App.jsx)
+  ├── ConverterCard / WatchlistGrid ──▶ useExchangeRates ──▶ ExchangeRate-API (Primary)
+  │                                                      └─▶ fawazahmed0/currency-api (Fallback)
+  ├── RateChart (7D/30D/90D SVG)    ──▶ useRateHistory   ──▶ fawazahmed0/currency-api (Snapshots)
+  └── URL & Preferences             ──▶ useUrlSync / useLocalStorage (1h Rates · 6h History · 24h Names)
 ```
+
+1. **Single Rate Fetch:** `useExchangeRates` loads rates once for the active `From` currency and powers both `ConverterCard` and `WatchlistGrid`.
+2. **Automatic Fallback:** If `open.er-api.com` fails, `exchangeApi.js` falls back to `@fawazahmed0/currency-api`, then to cached `localStorage` data if offline.
+3. **Instant UI Updates:** Typing amounts or clicking watchlist cards recalculates in memory with zero extra network calls.
 
 ---
 
@@ -68,7 +65,7 @@ flowchart TD
 ```plaintext
 Project 1 - Build a Currency Converter/
 ├── public/
-│   └── favicon...                     # App favicon & static assets
+│   └── favicon.svg                    # Custom FX SVG favicon
 ├── src/
 │   ├── __tests__/
 │   │   ├── ConverterCard.test.jsx     # Component integration tests
@@ -76,6 +73,7 @@ Project 1 - Build a Currency Converter/
 │   ├── api/
 │   │   └── exchangeApi.js             # FX fetching & primary/fallback orchestration
 │   ├── components/
+│   │   ├── AboutModal.jsx             # Project highlights & GitHub link modal
 │   │   ├── ConverterCard.jsx          # Main conversion inputs, swap & rate display
 │   │   ├── CurrencySelect.jsx         # Searchable, keyboard-accessible combobox
 │   │   ├── Footer.jsx                 # Attribution & status footer
