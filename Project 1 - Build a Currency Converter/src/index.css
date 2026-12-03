@@ -662,3 +662,38 @@ body {
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+/* Chart Axis Labels & Inverse Rate */
+.chart-y-labels {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.chart-axis-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.rate-pair-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inverse-rate {
+  font-size: 0.76rem;
+  opacity: 0.85;
+}

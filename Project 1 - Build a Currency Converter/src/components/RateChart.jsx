@@ -37,12 +37,13 @@ export function RateChart({ from, to, series, days, loading, error, onDaysChange
     const last = points[points.length - 1];
     const areaPath = `${linePath} L ${last.x.toFixed(1)} ${SVG_H} L ${first.x.toFixed(1)} ${SVG_H} Z`;
 
-    return { points, linePath, areaPath };
+    return { points, linePath, areaPath, startDate: first.date, endDate: last.date };
   }, [series]);
 
   const activePoint =
     chartGeometry && hoverIndex !== null ? chartGeometry.points[hoverIndex] : null;
   const isPositive = stats.changePct === null || stats.changePct >= 0;
+  const trendColor = isPositive ? 'var(--positive)' : 'var(--negative)';
 
   function handlePointerMove(e) {
     if (!chartGeometry) return;
@@ -121,6 +122,11 @@ export function RateChart({ from, to, series, days, loading, error, onDaysChange
               </div>
             )}
 
+            <div className="chart-y-labels tabular-nums" aria-hidden="true">
+              <span>{formatRate(stats.max)}</span>
+              <span>{formatRate(stats.min)}</span>
+            </div>
+
             <svg
               className="chart-svg"
               viewBox={`0 0 ${SVG_W} ${SVG_H}`}
@@ -132,8 +138,8 @@ export function RateChart({ from, to, series, days, loading, error, onDaysChange
             >
               <defs>
                 <linearGradient id="rateAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor={trendColor} stopOpacity="0.26" />
+                  <stop offset="100%" stopColor={trendColor} stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
@@ -141,7 +147,7 @@ export function RateChart({ from, to, series, days, loading, error, onDaysChange
               <path
                 d={chartGeometry.linePath}
                 fill="none"
-                stroke="var(--accent)"
+                stroke={trendColor}
                 strokeWidth="2.5"
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -161,13 +167,18 @@ export function RateChart({ from, to, series, days, loading, error, onDaysChange
                     cx={activePoint.x}
                     cy={activePoint.y}
                     r="5"
-                    fill="var(--accent)"
+                    fill={trendColor}
                     stroke="var(--surface)"
                     strokeWidth="2"
                   />
                 </>
               )}
             </svg>
+
+            <div className="chart-axis-row tabular-nums" aria-hidden="true">
+              <span>{chartGeometry.startDate}</span>
+              <span>{chartGeometry.endDate}</span>
+            </div>
           </>
         )}
       </div>

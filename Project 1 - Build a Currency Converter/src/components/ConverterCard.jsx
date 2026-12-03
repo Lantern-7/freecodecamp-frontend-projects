@@ -25,6 +25,7 @@ export function ConverterCard({
   const numericAmount = Number(amount);
   const isValidAmount = amount !== '' && Number.isFinite(numericAmount) && numericAmount >= 0;
   const unitRate = from === to ? 1 : rates[to];
+  const inverseRate = from !== to && typeof unitRate === 'number' && unitRate > 0 ? 1 / unitRate : null;
   const convertedValue = isValidAmount && typeof unitRate === 'number' ? numericAmount * unitRate : null;
 
   function handleAmountInput(e) {
@@ -138,11 +139,18 @@ export function ConverterCard({
         </div>
 
         <div className="result-meta tabular-nums">
-          <span>
-            {typeof unitRate === 'number'
-              ? `1 ${from} = ${formatRate(unitRate)} ${to}`
-              : 'Rate unavailable'}
-          </span>
+          <div className="rate-pair-lines">
+            <span>
+              {typeof unitRate === 'number'
+                ? `1 ${from} = ${formatRate(unitRate)} ${to}`
+                : 'Rate unavailable'}
+            </span>
+            {inverseRate !== null && (
+              <span className="inverse-rate">
+                1 {to} = {formatRate(inverseRate)} {from}
+              </span>
+            )}
+          </div>
           <span>
             {updatedAt ? `Updated ${formatUpdatedTime(updatedAt)}` : ''}
             {source ? ` · ${source}` : ''}
