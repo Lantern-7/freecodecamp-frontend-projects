@@ -6,14 +6,39 @@
   box-sizing: border-box;
 }
 
+:root {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.amount-input,
+.result-value,
+.currency-code,
+.result-meta,
+.preset-chip,
+.watchlist-amount,
+.watchlist-rate,
+.chart-stats,
+.chart-tooltip {
+  font-family: var(--font-mono);
+}
+
+.brand h1 {
+  letter-spacing: -0.03em;
+}
+
+.result-value {
+  letter-spacing: -0.03em;
 }
 
 .tabular-nums {
