@@ -25,6 +25,7 @@ export default function App() {
   const [chartDays, setChartDays] = useState(30);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [isDetailed, setIsDetailed] = useState(() => hasInitialUrlParams());
+  const [isExitingLanding, setIsExitingLanding] = useState(false);
 
   const detailedMainRef = useRef(null);
 
@@ -63,10 +64,15 @@ export default function App() {
   }
 
   function handleStartDetailed() {
-    setIsDetailed(true);
-    requestAnimationFrame(() => {
-      detailedMainRef.current?.focus();
-    });
+    if (isExitingLanding) return;
+    setIsExitingLanding(true);
+    setTimeout(() => {
+      setIsDetailed(true);
+      setIsExitingLanding(false);
+      requestAnimationFrame(() => {
+        detailedMainRef.current?.focus();
+      });
+    }, 200);
   }
 
   return (
@@ -81,23 +87,25 @@ export default function App() {
       />
 
       {!isDetailed ? (
-        <LandingCard
-          amount={amount}
-          from={from}
-          to={to}
-          currencies={currencies}
-          onAmountChange={setAmount}
-          onFromChange={setFrom}
-          onToChange={setTo}
-          onSwap={swapCurrencies}
-          onStart={handleStartDetailed}
-        />
+        <div className={`landing-stage ${isExitingLanding ? 'is-exiting' : ''}`}>
+          <LandingCard
+            amount={amount}
+            from={from}
+            to={to}
+            currencies={currencies}
+            onAmountChange={setAmount}
+            onFromChange={setFrom}
+            onToChange={setTo}
+            onSwap={swapCurrencies}
+            onStart={handleStartDetailed}
+          />
+        </div>
       ) : (
         <>
           <main
             ref={detailedMainRef}
             tabIndex={-1}
-            className="dashboard-grid"
+            className="dashboard-grid detailed-enter"
           >
             <ConverterCard
               amount={amount}
@@ -127,17 +135,19 @@ export default function App() {
             />
           </main>
 
-          <WatchlistGrid
-            amount={amount}
-            from={from}
-            to={to}
-            rates={rates}
-            currencies={currencies}
-            watchlist={watchlist}
-            onSelectTarget={setTo}
-            onAddCurrency={handleAddWatchlist}
-            onRemoveCurrency={handleRemoveWatchlist}
-          />
+          <div className="detailed-enter-delayed">
+            <WatchlistGrid
+              amount={amount}
+              from={from}
+              to={to}
+              rates={rates}
+              currencies={currencies}
+              watchlist={watchlist}
+              onSelectTarget={setTo}
+              onAddCurrency={handleAddWatchlist}
+              onRemoveCurrency={handleRemoveWatchlist}
+            />
+          </div>
         </>
       )}
 
