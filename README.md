@@ -34,7 +34,7 @@ This monorepo tracks my journey through the **freeCodeCamp Frontend Certificatio
 | # | Project | Key Highlights | Stack | Status | Link |
 | :---: | :--- | :--- | :--- | :---: | :---: |
 | **01** | **Currency Converter** | Live FX rates (`ETB` + 160+ currencies), 7D/30D/90D SVG trend chart, multi-currency watchlist, offline cache, Vitest tests | `React`, `Vite` | ✅ Live | [Code](./Project%201%20-%20Build%20a%20Currency%20Converter/README.md) · [Live Demo](https://fx-rate-desk.vercel.app) |
-| **02** | **Project 2** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |
+| **02** | **Tic-Tac-Toe Game** | Local 2-Player & Minimax AI (Easy/Medium/Unbeatable), winning line highlight, Undo, persistent scoreboard, Light/Dark theme, Vitest tests | `React`, `Vite` | ✅ Complete | [Code](./Project%202%20-%20Build%20a%20Tic-Tac-Toe%20Game/README.md) |
 | **03** | **Project 3** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |
 | **04** | **Project 4** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |
 | **05** | **Project 5** *(Coming Soon)* | Planned freeCodeCamp certification project | `React`, `Vite` | Upcoming | — |
@@ -49,16 +49,33 @@ freecodecamp-frontend-projects/
 ├── LICENSE                                        # MIT License
 ├── README.md                                      # Main repository overview (this file)
 │
-└── Project 1 - Build a Currency Converter/        # Project 1: Currency Converter
+├── Project 1 - Build a Currency Converter/        # Project 1: Currency Converter
+│   ├── public/                                    # Static assets & favicon
+│   ├── src/
+│   │   ├── api/                                   # Exchange rate API client & fallback logic
+│   │   ├── components/                            # Modular UI components
+│   │   ├── data/                                  # Currency metadata
+│   │   ├── hooks/                                 # Custom React hooks
+│   │   ├── styles/                                # CSS design tokens
+│   │   ├── test/                                  # Vitest setup
+│   │   ├── utils/                                 # Formatting & helper utilities
+│   │   ├── __tests__/                             # Unit & component tests
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── README.md                                  # Detailed Project 1 documentation
+│
+└── Project 2 - Build a Tic-Tac-Toe Game/          # Project 2: Tic-Tac-Toe Game
     ├── public/                                    # Static assets & favicon
     ├── src/
-    │   ├── api/                                   # Exchange rate API client & fallback logic
-    │   ├── components/                            # Modular UI components
-    │   ├── data/                                  # Currency metadata
-    │   ├── hooks/                                 # Custom React hooks
+    │   ├── components/                            # Board, Header, Scoreboard, GameControls
+    │   ├── hooks/                                 # Theme persistence hook
     │   ├── styles/                                # CSS design tokens
     │   ├── test/                                  # Vitest setup
-    │   ├── utils/                                 # Formatting & helper utilities
+    │   ├── utils/                                 # Win detection & Minimax AI engine
     │   ├── __tests__/                             # Unit & component tests
     │   ├── App.jsx
     │   ├── index.css
@@ -66,7 +83,7 @@ freecodecamp-frontend-projects/
     ├── index.html
     ├── package.json
     ├── vite.config.js
-    └── README.md                                  # Detailed Project 1 documentation
+    └── README.md                                  # Detailed Project 2 documentation
 ```
 
 ---
