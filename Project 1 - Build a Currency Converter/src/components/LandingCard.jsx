@@ -61,6 +61,9 @@ export function LandingCard({
               src="/hero-fx.jpg"
               alt="Currency conversion cards with USD, EUR, Ethiopian Birr, and an upward trend chart"
               className="landing-hero-img"
+              width="800"
+              height="450"
+              fetchPriority="high"
             />
           </div>
         </div>

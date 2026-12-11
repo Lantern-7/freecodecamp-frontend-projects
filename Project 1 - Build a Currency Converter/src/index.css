@@ -153,6 +153,8 @@ body {
 
 /* Main Dashboard Grid */
 .dashboard-grid {
+  position: relative;
+  z-index: 20;
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
@@ -175,6 +177,8 @@ body {
 
 /* Converter Card */
 .converter-card {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -1061,6 +1065,8 @@ body {
 }
 
 .detailed-enter-delayed {
+  position: relative;
+  z-index: 1;
   animation: viewEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
 }
 
