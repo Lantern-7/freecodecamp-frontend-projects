@@ -9,7 +9,14 @@ const MARK_OPTIONS = [
   { value: 'O', label: 'Play as O (2nd)' },
 ];
 
+const RULE_OPTIONS = [
+  { value: 'classic', label: 'Classic' },
+  { value: 'bolt', label: 'Bolt (3-Piece)' },
+];
+
 export function GameControls({
+  variant = 'classic',
+  onVariantChange,
   mode = 'pvp',
   onModeChange,
   difficulty = 'hard',
@@ -21,6 +28,32 @@ export function GameControls({
 
   return (
     <section className="game-controls" aria-label="Game mode and AI settings">
+      <div className="control-group">
+        <span className="control-label" id="rules-group-label">
+          Rules
+        </span>
+        <div
+          className="segmented-control"
+          role="group"
+          aria-labelledby="rules-group-label"
+        >
+          {RULE_OPTIONS.map((option) => {
+            const active = variant === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                className={`segmented-btn ${active ? 'is-active' : ''}`}
+                aria-pressed={active}
+                onClick={() => onVariantChange?.(option.value)}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="control-group">
         <span className="control-label" id="mode-group-label">
           Mode

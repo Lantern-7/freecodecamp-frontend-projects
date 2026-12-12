@@ -165,4 +165,21 @@ describe('Alpha-Beta Minimax and getBestMove', () => {
 
     randomSpy.mockRestore();
   });
+
+  it('computes optimal Bolt (3-piece) moves by accounting for piece expiration', () => {
+    // O has 3 pieces at [3, 4, 8]; placing at 5 removes 3 and wins? No, 3+4+5 would lose 3!
+    // Instead, O at [1, 4, 6] with 7 empty: placing at 7 removes 1, keeping [4, 6, 7] (not a win),
+    // while O at [0, 3, 4] with 5 empty: placing at 5 removes 0, leaving [3, 4, 5] -> immediate win!
+    const board = [
+      'O', 'X', 'X',
+      'O', 'O', null,
+      null, null, 'X',
+    ];
+    const queues = {
+      X: [1, 2, 8],
+      O: [0, 3, 4],
+    };
+
+    expect(getBestMove(board, 'O', 'hard', { variant: 'bolt', queues })).toBe(5);
+  });
 });

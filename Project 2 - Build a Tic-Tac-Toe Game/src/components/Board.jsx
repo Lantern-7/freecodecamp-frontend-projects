@@ -12,6 +12,7 @@ import { playMoveSound, playResetSound } from '../utils/sound';
 const INITIAL_HISTORY = [
   {
     squares: Array(9).fill(null),
+    queues: { X: [], O: [] },
     moveIndex: null,
     player: null,
   },
@@ -22,6 +23,7 @@ function getNextPlayerFromHistoryLength(moveCount) {
 }
 
 export function Board({
+  variant = 'classic',
   mode = 'pvp',
   difficulty = 'hard',
   humanMark = 'X',
@@ -99,12 +101,25 @@ export function Board({
       }
 
       const nextSquares = [...latestSquares];
+      const latestQueues = latestEntry.queues || { X: [], O: [] };
+      const nextPlayerQueue = [...(latestQueues[player] || [])];
+
+      if (variant === 'bolt' && nextPlayerQueue.length >= 3) {
+        const oldestIndex = nextPlayerQueue.shift();
+        nextSquares[oldestIndex] = null;
+      }
+
       nextSquares[index] = player;
+      nextPlayerQueue.push(index);
 
       const nextHistory = [
         ...history,
         {
           squares: nextSquares,
+          queues: {
+            ...latestQueues,
+            [player]: nextPlayerQueue,
+          },
           moveIndex: index,
           player,
         },
@@ -115,7 +130,7 @@ export function Board({
       playMoveSound(player, soundEnabled);
       return true;
     },
-    [history, isGameFinished, isViewingHistory, latestSquares, soundEnabled]
+    [history, isGameFinished, isViewingHistory, latestEntry.queues, latestSquares, soundEnabled, variant]
   );
 
   // Automatic AI move after a brief 520ms delay
@@ -125,7 +140,10 @@ export function Board({
     }
 
     const timerId = window.setTimeout(() => {
-      const chosenIndex = getBestMove(latestSquares, aiMark, difficulty);
+      const chosenIndex = getBestMove(latestSquares, aiMark, difficulty, {
+        variant,
+        queues: latestEntry.queues || { X: [], O: [] },
+      });
       if (chosenIndex >= 0) {
         commitMove(chosenIndex, aiMark);
       }
@@ -134,7 +152,7 @@ export function Board({
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [isAiTurn, latestSquares, aiMark, difficulty, commitMove]);
+  }, [isAiTurn, latestSquares, latestEntry.queues, aiMark, difficulty, variant, commitMove]);
 
   const handleSquareClick = useCallback(
     (index) => {
@@ -310,6 +328,11 @@ export function Board({
   const strikeCoords = displayedWinInfo
     ? LINE_COORDINATES[displayedWinInfo.lineIndex]
     : null;
+  const activeQueue = displayedEntry.queues?.[currentTurnPlayer] || [];
+  const expiringIndex =
+    variant === 'bolt' && !isGameFinished && !isViewingHistory && activeQueue.length >= 3
+      ? activeQueue[0]
+      : null;
 
   return (
     <section className="board-panel" aria-label="Tic-Tac-Toe game board">
@@ -329,7 +352,10 @@ export function Board({
             const col = (index % 3) + 1;
             const isWinningCell = Boolean(displayedWinInfo?.line?.includes(index));
             const isLastMove = displayedEntry.moveIndex === index;
-            const stateText = cell ? `occupied by ${cell}` : 'empty';
+            const isExpiring = expiringIndex === index;
+            const stateText = cell
+              ? `occupied by ${cell}${isExpiring ? ', oldest piece will vanish next' : ''}`
+              : 'empty';
 
             return (
               <button
@@ -344,6 +370,7 @@ export function Board({
                   cell ? `square--${cell.toLowerCase()}` : '',
                   isWinningCell ? 'is-winning' : '',
                   isLastMove ? 'is-last-move' : '',
+                  isExpiring ? 'is-expiring' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}

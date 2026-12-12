@@ -50,6 +50,7 @@ function getInitialSoundEnabled() {
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const [variant, setVariant] = useState('classic');
   const [mode, setMode] = useState('pvp');
   const [difficulty, setDifficulty] = useState('hard');
   const [humanMark, setHumanMark] = useState('X');
@@ -103,7 +104,7 @@ export function App() {
     setSoundEnabled((prev) => !prev);
   }, []);
 
-  const boardKey = `${mode}-${difficulty}-${humanMark}`;
+  const boardKey = `${variant}-${mode}-${difficulty}-${humanMark}`;
 
   return (
     <div className="app-shell">
@@ -117,6 +118,8 @@ export function App() {
 
         <main className="app-main">
           <GameControls
+            variant={variant}
+            onVariantChange={setVariant}
             mode={mode}
             onModeChange={setMode}
             difficulty={difficulty}
@@ -134,6 +137,7 @@ export function App() {
 
           <Board
             key={boardKey}
+            variant={variant}
             mode={mode}
             difficulty={difficulty}
             humanMark={humanMark}

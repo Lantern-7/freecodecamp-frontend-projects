@@ -486,6 +486,23 @@ button:disabled {
   animation: draw-strike var(--duration-strike) var(--ease-out) forwards;
 }
 
+.square.is-expiring {
+  border-style: dashed;
+  border-color: var(--accent-primary);
+  opacity: 0.58;
+  animation: expiring-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes expiring-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
 /* Action Buttons */
 .board-actions {
   display: flex;

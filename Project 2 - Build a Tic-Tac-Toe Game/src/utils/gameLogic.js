@@ -146,7 +146,100 @@ function pickRandomItem(items) {
   return items[idx];
 }
 
-export function getBestMove(squares, aiPlayer = 'O', difficulty = 'hard') {
+function applyBoltMove(squares, queues, index, player) {
+  const nextSquares = [...squares];
+  const nextQueue = [...(queues[player] || [])];
+
+  if (nextQueue.length >= 3) {
+    const oldestIndex = nextQueue.shift();
+    nextSquares[oldestIndex] = null;
+  }
+
+  nextSquares[index] = player;
+  nextQueue.push(index);
+
+  return {
+    squares: nextSquares,
+    queues: {
+      ...queues,
+      [player]: nextQueue,
+    },
+  };
+}
+
+function minimaxBolt(
+  squares,
+  queues,
+  depth,
+  isMaximizing,
+  aiPlayer,
+  humanPlayer,
+  alpha,
+  beta,
+  maxDepth = 6
+) {
+  const winInfo = getWinnerInfo(squares);
+  if (winInfo) {
+    return winInfo.winner === aiPlayer ? 10 - depth : depth - 10;
+  }
+  if (depth >= maxDepth) {
+    return 0;
+  }
+
+  const available = getAvailableMoves(squares);
+  if (available.length === 0) {
+    return 0;
+  }
+
+  if (isMaximizing) {
+    let bestScore = -Infinity;
+    for (let i = 0; i < available.length; i += 1) {
+      const move = available[i];
+      const next = applyBoltMove(squares, queues, move, aiPlayer);
+      const score = minimaxBolt(
+        next.squares,
+        next.queues,
+        depth + 1,
+        false,
+        aiPlayer,
+        humanPlayer,
+        alpha,
+        beta,
+        maxDepth
+      );
+
+      if (score > bestScore) bestScore = score;
+      if (bestScore > alpha) alpha = bestScore;
+      if (beta <= alpha) break;
+    }
+    return bestScore;
+  }
+
+  let bestScore = Infinity;
+  for (let i = 0; i < available.length; i += 1) {
+    const move = available[i];
+    const next = applyBoltMove(squares, queues, move, humanPlayer);
+    const score = minimaxBolt(
+      next.squares,
+      next.queues,
+      depth + 1,
+      true,
+      aiPlayer,
+      humanPlayer,
+      alpha,
+      beta,
+      maxDepth
+    );
+
+    if (score < bestScore) bestScore = score;
+    if (bestScore < beta) beta = bestScore;
+    if (beta <= alpha) break;
+  }
+  return bestScore;
+}
+
+export function getBestMove(squares, aiPlayer = 'O', difficulty = 'hard', options = {}) {
+  const { variant = 'classic', queues = { X: [], O: [] } } = options;
   const available = getAvailableMoves(squares);
   if (available.length === 0) {
     return -1;
@@ -169,9 +262,36 @@ export function getBestMove(squares, aiPlayer = 'O', difficulty = 'hard') {
   }
 
   const humanPlayer = getOpponent(aiPlayer);
-  const boardCopy = [...squares];
   let bestScore = -Infinity;
   let bestMoves = [];
+
+  if (variant === 'bolt') {
+    for (let i = 0; i < available.length; i += 1) {
+      const move = available[i];
+      const next = applyBoltMove(squares, queues, move, aiPlayer);
+      const score = minimaxBolt(
+        next.squares,
+        next.queues,
+        0,
+        false,
+        aiPlayer,
+        humanPlayer,
+        -Infinity,
+        Infinity
+      );
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMoves = [move];
+      } else if (score === bestScore) {
+        bestMoves.push(move);
+      }
+    }
+
+    return pickRandomItem(bestMoves);
+  }
+
+  const boardCopy = [...squares];
 
   for (let i = 0; i < available.length; i += 1) {
     const move = available[i];

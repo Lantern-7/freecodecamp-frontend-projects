@@ -143,4 +143,20 @@ describe('Board component', () => {
     await user.keyboard('r');
     expect(getSquares()[0]).toHaveTextContent('');
   });
+
+  it('enforces Bolt (3-piece) mode by expiring and removing the oldest mark on the 4th move', () => {
+    render(<Board variant="bolt" />);
+    const squares = getSquares();
+
+    // X: 0, O: 1, X: 4, O: 2, X: 6, O: 3 -> now X has 3 pieces [0, 4, 6] and it is X's turn
+    [0, 1, 4, 2, 6, 3].forEach((idx) => fireEvent.click(squares[idx]));
+
+    // Square 0 (X's oldest piece) should be marked as expiring
+    expect(squares[0]).toHaveClass('is-expiring');
+
+    // X places 4th piece at index 8 -> square 0 vanishes, leaving X at [4, 6, 8]
+    fireEvent.click(squares[8]);
+    expect(squares[0]).toHaveTextContent('');
+    expect(squares[8]).toHaveTextContent('X');
+  });
 });
