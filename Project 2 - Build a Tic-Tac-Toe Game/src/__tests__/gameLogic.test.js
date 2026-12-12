@@ -134,7 +134,7 @@ describe('Alpha-Beta Minimax and getBestMove', () => {
       null, null, null,
     ];
 
-    const scoreImmediateWin = minimax([...board.slice(0, 2), 'X', ...board.slice(3)], 1, false, 'X', 'O');
+    const scoreImmediateWin = minimax([...board.slice(0, 2), 'X', ...board.slice(3)], 0, false, 'X', 'O');
     expect(scoreImmediateWin).toBe(10);
     expect(getBestMove(board, 'X', 'hard')).toBe(2);
   });

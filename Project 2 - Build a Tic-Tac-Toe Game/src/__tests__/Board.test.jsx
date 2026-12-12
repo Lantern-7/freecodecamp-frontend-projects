@@ -109,13 +109,13 @@ describe('Board component', () => {
     expect(getSquares()[1]).toHaveTextContent('O');
   });
 
-  it('schedules an AI move after 260ms when human plays O in AI mode', async () => {
+  it('schedules an AI move after 520ms when human plays O in AI mode', async () => {
     vi.useFakeTimers();
     render(<Board mode="ai" difficulty="hard" humanMark="O" />);
 
-    // X (AI) moves first after 260ms delay
+    // X (AI) moves first after 520ms delay
     await act(async () => {
-      vi.advanceTimersByTime(260);
+      vi.advanceTimersByTime(520);
     });
 
     const squaresAfterAi = getSquares();
