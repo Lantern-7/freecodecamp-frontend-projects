@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Board } from './components/Board';
-import { GameControls } from './components/GameControls';
+import { GameOverview } from './components/GameOverview';
 import { Header } from './components/Header';
-import { Scoreboard } from './components/Scoreboard';
+import { ScoreboardModal } from './components/ScoreboardModal';
 import { useTheme } from './hooks/useTheme';
 import { playDrawSound, playWinSound } from './utils/sound';
 
@@ -76,8 +76,15 @@ function getInitialSoundEnabled() {
   }
 }
 
+const DIFFICULTY_LABELS = {
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Unbeatable',
+};
+
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const [screen, setScreen] = useState('setup');
   const [variant, setVariant] = useState('classic');
   const [mode, setMode] = useState('pvp');
   const [difficulty, setDifficulty] = useState('hard');
@@ -85,6 +92,20 @@ export function App() {
   const [scores, setScores] = useState(getInitialScores);
   const [streaks, setStreaks] = useState(getInitialStreaks);
   const [soundEnabled, setSoundEnabled] = useState(getInitialSoundEnabled);
+
+  const [showScoreModal, setShowScoreModal] = useState(false);
+  const [lastOutcome, setLastOutcome] = useState(null);
+  const [boardRound, setBoardRound] = useState(0);
+  const modalTimerRef = useRef(null);
+
+  const clearModalTimer = useCallback(() => {
+    if (modalTimerRef.current !== null) {
+      window.clearTimeout(modalTimerRef.current);
+      modalTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearModalTimer, [clearModalTimer]);
 
   useEffect(() => {
     try {
@@ -150,9 +171,42 @@ export function App() {
         setStreaks((prev) => ({ ...prev, current: 0, lastWinner: null }));
         playDrawSound(soundEnabled);
       }
+
+      setLastOutcome(result.outcome);
+      clearModalTimer();
+      modalTimerRef.current = window.setTimeout(() => {
+        setShowScoreModal(true);
+        modalTimerRef.current = null;
+      }, 650);
     },
-    [humanMark, mode, soundEnabled]
+    [clearModalTimer, humanMark, mode, soundEnabled]
   );
+
+  const handleStartGame = useCallback(() => {
+    clearModalTimer();
+    setShowScoreModal(false);
+    setLastOutcome(null);
+    setBoardRound((prev) => prev + 1);
+    setScreen('playing');
+  }, [clearModalTimer]);
+
+  const handlePlayAgain = useCallback(() => {
+    clearModalTimer();
+    setShowScoreModal(false);
+    setLastOutcome(null);
+    setBoardRound((prev) => prev + 1);
+  }, [clearModalTimer]);
+
+  const handleChangeSettings = useCallback(() => {
+    clearModalTimer();
+    setShowScoreModal(false);
+    setLastOutcome(null);
+    setScreen('setup');
+  }, [clearModalTimer]);
+
+  const handleCloseModal = useCallback(() => {
+    setShowScoreModal(false);
+  }, []);
 
   const handleClearScores = useCallback(() => {
     setScores({ ...EMPTY_SCORES });
@@ -163,7 +217,11 @@ export function App() {
     setSoundEnabled((prev) => !prev);
   }, []);
 
-  const boardKey = `${variant}-${mode}-${difficulty}-${humanMark}`;
+  const boardKey = `${variant}-${mode}-${difficulty}-${humanMark}-${boardRound}`;
+  const activeSummary =
+    mode === 'ai'
+      ? `${variant === 'bolt' ? 'Bolt' : 'Classic'} · vs AI (${DIFFICULTY_LABELS[difficulty]}) · You: ${humanMark}`
+      : `${variant === 'bolt' ? 'Bolt' : 'Classic'} · 2 Players`;
 
   return (
     <div className="app-shell">
@@ -176,35 +234,56 @@ export function App() {
         />
 
         <main className="app-main">
-          <GameControls
-            variant={variant}
-            onVariantChange={setVariant}
-            mode={mode}
-            onModeChange={setMode}
-            difficulty={difficulty}
-            onDifficultyChange={setDifficulty}
-            humanMark={humanMark}
-            onHumanMarkChange={setHumanMark}
-          />
+          {screen === 'setup' ? (
+            <GameOverview
+              variant={variant}
+              onVariantChange={setVariant}
+              mode={mode}
+              onModeChange={setMode}
+              difficulty={difficulty}
+              onDifficultyChange={setDifficulty}
+              humanMark={humanMark}
+              onHumanMarkChange={setHumanMark}
+              onStartGame={handleStartGame}
+            />
+          ) : (
+            <>
+              <div className="arena-bar">
+                <span className="arena-badge">{activeSummary}</span>
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm"
+                  onClick={handleChangeSettings}
+                >
+                  ← Change Settings
+                </button>
+              </div>
 
-          <Scoreboard
-            scores={scores}
-            streaks={streaks}
-            mode={mode}
-            humanMark={humanMark}
-            onClearScores={handleClearScores}
-          />
-
-          <Board
-            key={boardKey}
-            variant={variant}
-            mode={mode}
-            difficulty={difficulty}
-            humanMark={humanMark}
-            soundEnabled={soundEnabled}
-            onGameEnd={handleGameEnd}
-          />
+              <Board
+                key={boardKey}
+                variant={variant}
+                mode={mode}
+                difficulty={difficulty}
+                humanMark={humanMark}
+                soundEnabled={soundEnabled}
+                onGameEnd={handleGameEnd}
+              />
+            </>
+          )}
         </main>
+
+        <ScoreboardModal
+          isOpen={showScoreModal}
+          outcome={lastOutcome}
+          scores={scores}
+          streaks={streaks}
+          mode={mode}
+          humanMark={humanMark}
+          onClearScores={handleClearScores}
+          onClose={handleCloseModal}
+          onPlayAgain={handlePlayAgain}
+          onChangeSettings={handleChangeSettings}
+        />
       </div>
     </div>
   );
