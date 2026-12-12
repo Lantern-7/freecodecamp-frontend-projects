@@ -44,10 +44,16 @@ describe('App integration', () => {
 
     const scoreboard = screen.getByLabelText(/match scoreboard/i);
     expect(scoreboard).toHaveTextContent('1');
+    expect(screen.getByLabelText(/streak and win-rate stats/i)).toHaveTextContent('100%');
     expect(JSON.parse(window.localStorage.getItem('ttt-scores'))).toEqual({
       X: 1,
       O: 0,
       draw: 0,
+    });
+    expect(JSON.parse(window.localStorage.getItem('ttt-streaks'))).toEqual({
+      current: 1,
+      best: 1,
+      lastWinner: 'X',
     });
 
     const clearButton = screen.getByRole('button', { name: /clear scoreboard/i });
@@ -57,6 +63,11 @@ describe('App integration', () => {
       X: 0,
       O: 0,
       draw: 0,
+    });
+    expect(JSON.parse(window.localStorage.getItem('ttt-streaks'))).toEqual({
+      current: 0,
+      best: 0,
+      lastWinner: null,
     });
   });
 
