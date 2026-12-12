@@ -1,7 +1,7 @@
 :root {
   /* Typography */
-  --font-sans: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Surfaces & Borders (Light Theme) */
   --bg-canvas: #f4f6fb;
@@ -25,9 +25,11 @@
 
   --player-x: #e11d48;
   --player-x-soft: rgba(225, 29, 72, 0.12);
+  --player-x-glow: none;
 
   --player-o: #0284c7;
   --player-o-soft: rgba(2, 132, 199, 0.12);
+  --player-o-glow: none;
 
   /* Semantic & Win States */
   --win-bg: rgba(16, 185, 129, 0.16);
@@ -55,34 +57,36 @@
 }
 
 :root[data-theme='dark'] {
-  /* Surfaces & Borders (True Dark + Dark-Violet Theme) */
-  --bg-canvas: #07060b;
-  --bg-surface: #100e18;
-  --bg-surface-subtle: #171324;
-  --bg-surface-hover: #211b34;
-  --bg-grid: #241d3a;
-  --border-subtle: #282040;
-  --border-strong: #3f3266;
+  /* Surfaces & Borders (Natural Charcoal-Obsidian + Restrained Violet) */
+  --bg-canvas: #09090b;
+  --bg-surface: #111115;
+  --bg-surface-subtle: #18181e;
+  --bg-surface-hover: #212129;
+  --bg-grid: #15151a;
+  --border-subtle: #25252e;
+  --border-strong: #353542;
 
   /* Text Hierarchy */
-  --text-primary: #f5f3ff;
-  --text-secondary: #d4cce8;
-  --text-muted: #9b8fb8;
-  --text-inverse: #07060b;
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #9494a3;
+  --text-inverse: #09090b;
 
   /* Brand & Player Accents */
   --accent-primary: #8b5cf6;
   --accent-primary-hover: #7c3aed;
-  --accent-primary-soft: rgba(139, 92, 246, 0.18);
+  --accent-primary-soft: rgba(139, 92, 246, 0.14);
 
-  --player-x: #fb7185;
-  --player-x-soft: rgba(251, 113, 133, 0.16);
+  --player-x: #ff6b8b;
+  --player-x-soft: rgba(255, 107, 139, 0.16);
+  --player-x-glow: 0 0 12px rgba(255, 107, 139, 0.65), 0 0 26px rgba(255, 107, 139, 0.3);
 
-  --player-o: #c084fc;
-  --player-o-soft: rgba(192, 132, 252, 0.16);
+  --player-o: #c4b5fd;
+  --player-o-soft: rgba(196, 181, 253, 0.16);
+  --player-o-glow: 0 0 12px rgba(167, 139, 250, 0.72), 0 0 26px rgba(139, 92, 246, 0.35);
 
   /* Semantic & Win States */
-  --win-bg: rgba(52, 211, 153, 0.16);
+  --win-bg: rgba(52, 211, 153, 0.14);
   --win-border: #34d399;
   --strike-color: #34d399;
   --focus-ring: #a78bfa;
