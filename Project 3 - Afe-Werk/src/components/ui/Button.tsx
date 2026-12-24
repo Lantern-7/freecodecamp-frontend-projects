@@ -25,7 +25,7 @@ export function Button({
   return (
     <button
       className={`
-        inline-flex items-center justify-center
+        inline-flex items-center justify-center gap-2
         rounded-sm px-5 py-3
         text-sm font-semibold
         transition-colors duration-200

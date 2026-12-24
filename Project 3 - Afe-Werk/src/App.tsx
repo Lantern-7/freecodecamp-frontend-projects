@@ -1,8 +1,11 @@
+
 import { Button } from "./components/ui/Button";
 import { Container } from "./components/ui/Container";
 import { SectionHeading } from "./components/ui/SectionHeading";
+import { Card } from "./components/ui/Card";
+import { Input } from "./components/ui/Input";
 
-function HomePage() {
+function App() {
   return (
     <main className="min-h-screen bg-background py-20">
       <Container>
@@ -17,11 +20,20 @@ function HomePage() {
           <Button variant="secondary">Learn More</Button>
           <Button variant="ghost">Discover Artists</Button>
         </div>
+
+        <Card className="mt-10 max-w-md p-6">
+          <h3 className="mb-4 font-serif text-xl">
+            Explore the collection
+          </h3>
+
+          <Input
+            label="Search artworks"
+            placeholder="Enter an artwork or artist name..."
+          />
+        </Card>
       </Container>
     </main>
   );
 }
 
-export default function App() {
-  return <HomePage />;
-}
+export default App;
