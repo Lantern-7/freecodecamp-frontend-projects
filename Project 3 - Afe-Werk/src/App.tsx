@@ -1,37 +1,45 @@
 
-import { Button } from "./components/ui/Button";
+import { Logo } from "./components/common/Logo";
+import { ArtworkGrid } from "./components/common/ArtworkGrid";
+import { ArtistCard } from "./components/common/ArtistCard";
+import { ContentSection } from "./components/common/ContentSection";
 import { Container } from "./components/ui/Container";
-import { SectionHeading } from "./components/ui/SectionHeading";
-import { Card } from "./components/ui/Card";
-import { Input } from "./components/ui/Input";
+import { Button } from "./components/ui/Button";
+import { sampleArtworks, sampleArtists } from "./data/sampleContent";
 
 function App() {
   return (
-    <main className="min-h-screen bg-background py-20">
-      <Container>
-        <SectionHeading
-          eyebrow="The Digital Museum of Art"
-          title="Discover the stories behind the world's greatest artworks."
-          description="Explore artistic movements, historical masterpieces, and cultural heritage from museums around the world."
-        />
+    <main className="min-h-screen bg-background">
+      <header className="border-b border-border py-6">
+        <Container>
+          <Logo />
+        </Container>
+      </header>
 
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Button>Explore Collection</Button>
-          <Button variant="secondary">Learn More</Button>
-          <Button variant="ghost">Discover Artists</Button>
+      <ContentSection
+        eyebrow="Explore the collection"
+        title="Featured Masterpieces"
+        description="Discover remarkable works of art from different periods and cultures."
+        action={
+          <Button variant="secondary">
+            Explore All
+          </Button>
+        }
+      >
+        <ArtworkGrid artworks={sampleArtworks} columns={4} />
+      </ContentSection>
+
+      <ContentSection
+        eyebrow="Meet the creators"
+        title="Renowned Artists"
+        description="Discover the artists whose work has shaped art history."
+      >
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {sampleArtists.map((artist) => (
+            <ArtistCard key={artist.id} artist={artist} />
+          ))}
         </div>
-
-        <Card className="mt-10 max-w-md p-6">
-          <h3 className="mb-4 font-serif text-xl">
-            Explore the collection
-          </h3>
-
-          <Input
-            label="Search artworks"
-            placeholder="Enter an artwork or artist name..."
-          />
-        </Card>
-      </Container>
+      </ContentSection>
     </main>
   );
 }
