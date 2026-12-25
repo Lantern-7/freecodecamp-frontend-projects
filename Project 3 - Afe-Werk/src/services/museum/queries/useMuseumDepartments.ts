@@ -3,8 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 
 import { metMuseumService } from "../met/met.service";
 import { museumQueryKeys } from "./museum.query-keys";
+import {
+  museumQueryRetry,
+  museumQueryRetryDelay,
+} from "./museum.retry";
 
-/*
+/**
  * Retrieves the available museum departments.
  */
 export function useMuseumDepartments() {
@@ -15,5 +19,8 @@ export function useMuseumDepartments() {
       metMuseumService.getDepartments(signal),
 
     staleTime: 1000 * 60 * 60 * 24,
+
+    retry: museumQueryRetry,
+    retryDelay: museumQueryRetryDelay,
   });
 }

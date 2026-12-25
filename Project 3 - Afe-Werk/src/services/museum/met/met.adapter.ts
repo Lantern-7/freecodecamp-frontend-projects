@@ -6,18 +6,17 @@ const MET_MUSEUM_NAME = "The Metropolitan Museum of Art";
 
 /**
  * Normalizes optional text values.
- * Handles undefined, null, empty strings and whitespace.
  */
 function normalizeText(
   value?: string | null,
 ): string | undefined {
   const normalized = value?.trim();
 
-  return normalized ? normalized : undefined;
+  return normalized || undefined;
 }
 
 /**
- * Normalizes and validates HTTP/HTTPS URLs.
+ * Validates and normalizes HTTP/HTTPS URLs.
  */
 function normalizeUrl(
   value?: string | null,
@@ -31,7 +30,10 @@ function normalizeUrl(
   try {
     const url = new URL(normalized);
 
-    if (url.protocol !== "https:" && url.protocol !== "http:") {
+    if (
+      url.protocol !== "https:" &&
+      url.protocol !== "http:"
+    ) {
       return undefined;
     }
 
@@ -42,8 +44,8 @@ function normalizeUrl(
 }
 
 /**
- * Converts one Met API artwork response into the
- * shared AFE-WERK MuseumArtwork model.
+ * Converts one Met API artwork response into
+ * the shared AFE-WERK MuseumArtwork model.
  */
 export function normalizeMetArtwork(
   artwork: MetArtworkResponse,
@@ -59,18 +61,45 @@ export function normalizeMetArtwork(
 
   const originalId = String(artwork.objectID);
 
-  const primaryImage = normalizeUrl(artwork.primaryImage);
-  const thumbnailImage = normalizeUrl(artwork.primaryImageSmall);
+  // Inspect the original API image fields during development.
+  console.debug("MET RAW IMAGE DATA:", {
+    objectID: artwork.objectID,
+    title: artwork.title,
+    primaryImage: artwork.primaryImage,
+    primaryImageSmall: artwork.primaryImageSmall,
+    additionalImages: artwork.additionalImages,
+  });
 
-  const additionalImages = [
+  const primaryImage = normalizeUrl(artwork.primaryImage);
+  const thumbnailImage = normalizeUrl(
+    artwork.primaryImageSmall,
+  );
+
+  // Normalize additional image URLs and remove duplicates.
+  const normalizedAdditionalImages = [
     ...new Set(
       (artwork.additionalImages ?? [])
         .map(normalizeUrl)
         .filter((image): image is string => Boolean(image)),
     ),
-  ].filter(
+  ];
+
+  // Prefer the primary image, then thumbnail, then additional image.
+  const imageUrl =
+    primaryImage ??
+    thumbnailImage ??
+    normalizedAdditionalImages[0];
+
+  const normalizedThumbnailUrl =
+    thumbnailImage ??
+    primaryImage ??
+    normalizedAdditionalImages[0];
+
+  // Do not repeat the primary or thumbnail image.
+  const additionalImages = normalizedAdditionalImages.filter(
     (image) =>
-      image !== primaryImage && image !== thumbnailImage,
+      image !== primaryImage &&
+      image !== thumbnailImage,
   );
 
   return {
@@ -86,18 +115,21 @@ export function normalizeMetArtwork(
     title: normalizeText(artwork.title) ?? "Untitled",
 
     artistName:
-      normalizeText(artwork.artistDisplayName) ?? "Unknown artist",
+      normalizeText(artwork.artistDisplayName) ??
+      "Unknown artist",
 
     artistBio: normalizeText(artwork.artistDisplayBio),
-    artistNationality: normalizeText(artwork.artistNationality),
+    artistNationality: normalizeText(
+      artwork.artistNationality,
+    ),
 
     date: normalizeText(artwork.objectDate) ?? "Unknown date",
     period: normalizeText(artwork.period),
     culture: normalizeText(artwork.culture),
     department: normalizeText(artwork.department),
 
-    imageUrl: primaryImage,
-    thumbnailUrl: thumbnailImage ?? primaryImage,
+    imageUrl,
+    thumbnailUrl: normalizedThumbnailUrl,
     additionalImages,
 
     medium: normalizeText(artwork.medium),

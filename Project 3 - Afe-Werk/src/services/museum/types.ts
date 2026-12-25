@@ -58,6 +58,7 @@ export interface MuseumSearchParams {
   offset?: number;
 
   hasImages?: boolean;
+  onlyWithImages?: boolean;
   isHighlight?: boolean;
 
   title?: boolean;

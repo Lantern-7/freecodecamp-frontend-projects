@@ -25,7 +25,16 @@ const REQUEST_CONCURRENCY = 5;
 const DEFAULT_PAGE_SIZE = 20;
 
 /*
+ * Maximum search page size accepted by The Met search endpoint.
+ */
+const MAX_MET_SEARCH_LIMIT = 500;
+const MAX_MET_RESULT_WINDOW = 10_000;
+
+/*
  * Retrieves artwork details in controlled batches.
+ *
+ * When `onlyWithImages` is enabled, stops early once `targetCount`
+ * artworks with a valid `imageUrl` have been collected.
  *
  * Failed individual artwork requests are recorded instead
  * of causing the entire search operation to fail.
@@ -33,12 +42,18 @@ const DEFAULT_PAGE_SIZE = 20;
 async function fetchArtworkBatch(
   objectIds: number[],
   signal?: AbortSignal,
+  options?: {
+    onlyWithImages?: boolean;
+    targetCount?: number;
+  },
 ): Promise<{
   artworks: MuseumArtwork[];
   failedObjectIds: number[];
 }> {
   const artworks: MuseumArtwork[] = [];
   const failedObjectIds: number[] = [];
+  const onlyWithImages = options?.onlyWithImages ?? false;
+  const targetCount = options?.targetCount;
 
   for (
     let index = 0;
@@ -47,6 +62,14 @@ async function fetchArtworkBatch(
   ) {
     if (signal?.aborted) {
       throw new DOMException("Request aborted.", "AbortError");
+    }
+
+    if (
+      onlyWithImages &&
+      targetCount !== undefined &&
+      artworks.length >= targetCount
+    ) {
+      break;
     }
 
     const batch = objectIds.slice(
@@ -82,7 +105,9 @@ async function fetchArtworkBatch(
 
     for (const result of results) {
       if (result.success) {
-        artworks.push(result.artwork);
+        if (!onlyWithImages || Boolean(result.artwork.imageUrl)) {
+          artworks.push(result.artwork);
+        }
       } else {
         failedObjectIds.push(result.objectId);
       }
@@ -90,7 +115,10 @@ async function fetchArtworkBatch(
   }
 
   return {
-    artworks,
+    artworks:
+      onlyWithImages && targetCount !== undefined
+        ? artworks.slice(0, targetCount)
+        : artworks,
     failedObjectIds,
   };
 }
@@ -100,10 +128,23 @@ async function fetchArtworkBatch(
  * search parameters.
  */
 function toMetSearchParams(params: MuseumSearchParams) {
+  const requestedLimit = params.limit ?? DEFAULT_PAGE_SIZE;
+  const offset = params.offset ?? 0;
+
+  // Over-fetch object IDs when filtering out records without public image URLs
+  // so image-first galleries still receive up to `requestedLimit` visible items.
+  const searchLimit = params.onlyWithImages
+    ? Math.min(
+        requestedLimit * 3,
+        MAX_MET_SEARCH_LIMIT,
+        Math.max(1, MAX_MET_RESULT_WINDOW - offset),
+      )
+    : requestedLimit;
+
   return {
     q: params.q,
-    limit: params.limit ?? DEFAULT_PAGE_SIZE,
-    offset: params.offset ?? 0,
+    limit: searchLimit,
+    offset,
 
     hasImages: params.hasImages,
     isHighlight: params.isHighlight,
@@ -138,6 +179,8 @@ export const metMuseumService: MuseumService = {
       throw new Error("A search term is required.");
     }
 
+    const requestedLimit = params.limit ?? DEFAULT_PAGE_SIZE;
+
     const searchResponse = await metApiClient.searchArtworks(
       toMetSearchParams(params),
       { signal },
@@ -145,7 +188,10 @@ export const metMuseumService: MuseumService = {
 
     const objectIds = searchResponse.objectIDs ?? [];
 
-    const result = await fetchArtworkBatch(objectIds, signal);
+    const result = await fetchArtworkBatch(objectIds, signal, {
+      onlyWithImages: params.onlyWithImages,
+      targetCount: requestedLimit,
+    });
 
     return {
       total: searchResponse.total,
