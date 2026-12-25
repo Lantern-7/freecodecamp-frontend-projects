@@ -6,6 +6,8 @@ import { PagePlaceholder } from "../pages/PagePlaceholder";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import ExplorePage from "../pages/ExplorePage";
 import ArtworkDetailPage from "../pages/ArtworkDetailPage";
+import ArtistsPage from "../pages/ArtistsPage";
+import ArtistProfilePage from "../pages/ArtistProfilePage";
 
 export function AppRouter() {
   return (
@@ -20,25 +22,8 @@ export function AppRouter() {
         <Route path="/artworks/:artworkId" element={<ArtworkDetailPage />} />
 
         {/* Artist pages */}
-        <Route
-          path="/artists"
-          element={
-            <PagePlaceholder
-              title="Artists"
-              description="Discover artists and explore their contributions to art history."
-            />
-          }
-        />
-
-        <Route
-          path="/artists/:artistId"
-          element={
-            <PagePlaceholder
-              title="Artist Profile"
-              description="Explore an artist's biography, artistic style, and associated artworks."
-            />
-          }
-        />
+        <Route path="/artists" element={<ArtistsPage />} />
+        <Route path="/artists/:artistId" element={<ArtistProfilePage />} />
 
         {/* Movement pages */}
         <Route
