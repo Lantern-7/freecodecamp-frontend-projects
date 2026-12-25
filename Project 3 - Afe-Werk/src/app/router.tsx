@@ -5,6 +5,7 @@ import { MainLayout } from "../components/layout/MainLayout";
 import { PagePlaceholder } from "../pages/PagePlaceholder";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import ExplorePage from "../pages/ExplorePage";
+import ArtworkDetailPage from "../pages/ArtworkDetailPage";
 
 export function AppRouter() {
   return (
@@ -16,15 +17,7 @@ export function AppRouter() {
         <Route path="/explore" element={<ExplorePage />} />
 
         {/* Artwork pages */}
-        <Route
-          path="/artworks/:artworkId"
-          element={
-            <PagePlaceholder
-              title="Artwork Details"
-              description="Explore artwork information, historical context, and artist details."
-            />
-          }
-        />
+        <Route path="/artworks/:artworkId" element={<ArtworkDetailPage />} />
 
         {/* Artist pages */}
         <Route
