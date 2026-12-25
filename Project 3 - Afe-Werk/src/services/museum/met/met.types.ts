@@ -58,3 +58,21 @@ export interface MetSearchOptions {
   dateBegin?: number;
   dateEnd?: number;
 }
+
+export interface MetSearchParams {
+  q: string;
+  offset?: number;
+  limit?: number;
+
+  isHighlight?: boolean;
+  title?: boolean;
+  tags?: boolean;
+  departmentId?: number;
+  isOnView?: boolean;
+  artistOrCulture?: boolean;
+  medium?: string;
+  hasImages?: boolean;
+  geoLocation?: string;
+  dateBegin?: number;
+  dateEnd?: number;
+}
