@@ -1,4 +1,4 @@
-
+import HomePage from "../pages/HomePage";
 import { Route, Routes } from "react-router";
 
 import { MainLayout } from "../components/layout/MainLayout";
@@ -10,15 +10,7 @@ export function AppRouter() {
     <Routes>
       <Route element={<MainLayout />}>
         {/* Main pages */}
-        <Route
-          path="/"
-          element={
-            <PagePlaceholder
-              title="Welcome to AFE-WERK"
-              description="Discover art, explore history, and experience culture. The museum homepage will be implemented in the next milestone."
-            />
-          }
-        />
+        <Route index element={<HomePage />} />
 
         <Route
           path="/explore"
