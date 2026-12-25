@@ -45,3 +45,30 @@ export interface MuseumSearchResult {
   artworks: MuseumArtwork[];
   failedObjectIds: number[];
 }
+
+/*
+ * Provider-independent search parameters.
+ *
+ * Museum services can translate these options into
+ * the query parameters supported by their respective APIs.
+ */
+export interface MuseumSearchParams {
+  q: string;
+  limit?: number;
+  offset?: number;
+
+  hasImages?: boolean;
+  isHighlight?: boolean;
+
+  title?: boolean;
+  tags?: boolean;
+  artistOrCulture?: boolean;
+  isOnView?: boolean;
+
+  departmentId?: number;
+  medium?: string;
+  geoLocation?: string;
+
+  dateBegin?: number;
+  dateEnd?: number;
+}
