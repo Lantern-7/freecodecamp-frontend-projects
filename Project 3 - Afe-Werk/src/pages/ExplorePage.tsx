@@ -52,9 +52,9 @@ export default function ExplorePage() {
     <section className="py-14 sm:py-20">
       <Container>
         <SectionHeading
-          eyebrow="The Met Collection"
+          eyebrow="Cleveland Museum of Art"
           title="Explore artworks"
-          description="Search paintings, prints, sculptures, and historical artifacts from The Metropolitan Museum of Art."
+          description="Search paintings, prints, sculptures, and historical artifacts from the Cleveland Museum of Art."
         />
 
         <div className="space-y-6">

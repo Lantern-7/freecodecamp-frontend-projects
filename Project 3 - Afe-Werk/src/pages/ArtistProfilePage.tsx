@@ -5,45 +5,75 @@ import { Link, useParams } from "react-router";
 import { ApiErrorState } from "../components/common/ApiErrorState";
 import { ArtworkGrid } from "../components/common/ArtworkGrid";
 import { ArtworkGridSkeleton } from "../components/common/ArtworkGridSkeleton";
+import { ExpandableText } from "../components/common/ExpandableText";
 import { Container } from "../components/ui/Container";
 import { getArtistById } from "../features/artists/data/artistsData";
 import { toArtworkSummary } from "../features/artworks/utils/toArtworkSummary";
-import { useArtworkSearch } from "../services/museum/queries";
+import { useArtist, useArtistArtworks } from "../services/museum/queries";
 
 export default function ArtistProfilePage() {
   const { artistId } = useParams<{ artistId: string }>();
-  const artist = getArtistById(artistId);
-  const hasMetQuery = Boolean(artist?.metQuery?.trim());
+  const curatedArtist = getArtistById(artistId);
+  const liveArtistQuery = useArtist(curatedArtist ? undefined : artistId);
 
-  const worksQuery = useArtworkSearch({
-    q: artist?.metQuery ?? "",
-    limit: 6,
-    artistOrCulture: true,
-    hasImages: true,
-    onlyWithImages: true,
-  });
+  const resolvedName =
+    curatedArtist?.name ?? liveArtistQuery.data?.name;
+  const resolvedNationality =
+    curatedArtist?.nationality ?? liveArtistQuery.data?.nationality;
+  const resolvedLifespan =
+    curatedArtist?.lifespan ?? liveArtistQuery.data?.lifespan;
+  const resolvedBiography =
+    curatedArtist?.biography ??
+    liveArtistQuery.data?.biography ??
+    liveArtistQuery.data?.description;
+
+  const shouldFetchWorks = Boolean(
+    resolvedName && !(curatedArtist?.id === "afewerk-tekle"),
+  );
+  const worksQuery = useArtistArtworks(
+    shouldFetchWorks ? resolvedName : undefined,
+    6,
+  );
 
   const artworkSummaries = useMemo(
-    () => (worksQuery.data ? worksQuery.data.artworks.map(toArtworkSummary) : []),
+    () => (worksQuery.data ? worksQuery.data.map(toArtworkSummary) : []),
     [worksQuery.data],
   );
 
-  if (!artist) {
+  if (!curatedArtist && liveArtistQuery.isLoading) {
+    return (
+      <section className="py-12 sm:py-16">
+        <Container>
+          <ArtworkGridSkeleton count={3} columns={3} />
+        </Container>
+      </section>
+    );
+  }
+
+  if (!curatedArtist && liveArtistQuery.isError) {
+    return (
+      <section className="py-12 sm:py-16">
+        <Container>
+          <ApiErrorState
+            error={liveArtistQuery.error}
+            onRetry={() => void liveArtistQuery.refetch()}
+            isRetrying={liveArtistQuery.isRefetching}
+          />
+        </Container>
+      </section>
+    );
+  }
+
+  if (!resolvedName) {
     return (
       <section className="py-16">
         <Container>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-            Artist Directory
-          </p>
-          <h1 className="mt-3 font-serif text-3xl text-foreground sm:text-4xl">
+          <h1 className="font-serif text-3xl text-foreground sm:text-4xl">
             Artist not found
           </h1>
-          <p className="mt-4 max-w-md text-sm leading-7 text-muted">
-            We could not find a profile for this artist in our directory.
-          </p>
           <Link
             to="/artists"
-            className="mt-8 inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-3 text-sm font-semibold text-background transition-colors hover:bg-[#c9ad78]"
+            className="mt-8 inline-flex items-center gap-2 rounded-sm bg-accent px-5 py-3 text-sm font-semibold text-background"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Browse all artists
@@ -53,7 +83,7 @@ export default function ArtistProfilePage() {
     );
   }
 
-  const initials = artist.name
+  const initials = resolvedName
     .split(" ")
     .map((part) => part[0])
     .slice(0, 2)
@@ -81,46 +111,57 @@ export default function ArtistProfilePage() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-              {artist.nationality}
-              {artist.lifespan ? ` · ${artist.lifespan}` : ""}
-            </p>
+            {(resolvedNationality || resolvedLifespan) && (
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+                {resolvedNationality}
+                {resolvedNationality && resolvedLifespan ? " · " : ""}
+                {resolvedLifespan}
+              </p>
+            )}
 
             <h1 className="mt-3 font-serif text-4xl text-foreground sm:text-5xl">
-              {artist.name}
+              {resolvedName}
             </h1>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {artist.movements.map((movement) => (
-                <Link
-                  key={movement}
-                  to={`/movements/${encodeURIComponent(movement.toLowerCase().replace(/\s+/g, "-"))}`}
-                  className="rounded-sm border border-border bg-surface px-3 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
-                >
-                  {movement}
-                </Link>
-              ))}
-            </div>
-
-            <p className="mt-6 max-w-3xl text-sm leading-8 text-muted">
-              {artist.biography}
-            </p>
-
-            <div className="mt-8">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                Notable Works
-              </h2>
-              <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-foreground">
-                {artist.notableWorks.map((work) => (
-                  <li key={work}>{work}</li>
+            {curatedArtist?.movements && curatedArtist.movements.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {curatedArtist.movements.map((movement) => (
+                  <Link
+                    key={movement}
+                    to={`/movements/${encodeURIComponent(movement.toLowerCase().replace(/\s+/g, "-"))}`}
+                    className="rounded-sm border border-border bg-surface px-3 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {movement}
+                  </Link>
                 ))}
-              </ul>
-            </div>
+              </div>
+            )}
+
+            {resolvedBiography && (
+              <ExpandableText
+                text={resolvedBiography}
+                chunkSize={500}
+                className="mt-6 max-w-3xl"
+              />
+            )}
+
+            {curatedArtist?.notableWorks && (
+              <div className="mt-8">
+                <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+                  Notable Works
+                </h2>
+                <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-foreground">
+                  {curatedArtist.notableWorks.map((work) => (
+                    <li key={work}>{work}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Curated Signature Works (for artists outside The Met's open-access holdings) */}
-        {artist.curatedWorks && artist.curatedWorks.length > 0 && (
+        {/* Curated Signature Works */}
+        {curatedArtist?.curatedWorks && curatedArtist.curatedWorks.length > 0 && (
           <div className="border-b border-border py-14">
             <div className="mb-8">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
@@ -132,7 +173,7 @@ export default function ArtistProfilePage() {
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {artist.curatedWorks.map((work) => (
+              {curatedArtist.curatedWorks.map((work) => (
                 <article
                   key={work.title}
                   className="flex flex-col justify-between border border-border bg-surface p-6"
@@ -160,15 +201,15 @@ export default function ArtistProfilePage() {
           </div>
         )}
 
-        {/* Live Museum Artworks (only shown when The Met holds works by this artist) */}
-        {hasMetQuery && (
+        {/* Live Museum Artworks */}
+        {shouldFetchWorks && (
           <div className="pt-14">
             <div className="mb-8">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
-                The Met Collection
+                Cleveland Museum of Art
               </p>
               <h2 className="mt-2 font-serif text-2xl text-foreground sm:text-3xl">
-                Works in The Met Museum
+                Works in the Collection
               </h2>
             </div>
 
@@ -186,7 +227,7 @@ export default function ArtistProfilePage() {
               <ArtworkGrid
                 artworks={artworkSummaries}
                 columns={3}
-                emptyMessage="No related works were returned from The Met collection for this artist."
+                emptyMessage="No related works with public images were found for this artist."
               />
             )}
           </div>

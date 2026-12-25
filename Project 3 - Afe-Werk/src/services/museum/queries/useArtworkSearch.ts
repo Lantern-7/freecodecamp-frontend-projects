@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type { MuseumSearchParams } from "../types";
-import { metMuseumService } from "../met/met.service";
+import { clevelandMuseumService } from "../cleveland/cleveland.service";
 import { museumQueryKeys } from "./museum.query-keys";
 import {
   museumQueryRetry,
@@ -17,7 +17,7 @@ export function useArtworkSearch(params: MuseumSearchParams) {
     queryKey: museumQueryKeys.artworkSearch(params),
 
     queryFn: ({ signal }) =>
-      metMuseumService.searchArtworks(params, signal),
+      clevelandMuseumService.searchArtworks(params, signal),
 
     enabled: params.q.trim().length > 0,
 

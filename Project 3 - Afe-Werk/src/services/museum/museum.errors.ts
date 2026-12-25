@@ -37,15 +37,16 @@ export function getHttpStatus(error: unknown): number | undefined {
   }
 
   const candidate = error as HttpErrorLike;
+  const status = candidate.status ?? candidate.response?.status;
 
-  return candidate.status ?? candidate.response?.status;
+  return typeof status === "number" ? status : undefined;
 }
 
 /**
  * Determines whether an error should be retried.
  */
 export function isRetryableMuseumError(error: unknown): boolean {
-  if (isRequestCancelled(error)) {
+  if (isRequestCancelled(error) || error instanceof RangeError) {
     return false;
   }
 
@@ -59,12 +60,8 @@ export function isRetryableMuseumError(error: unknown): boolean {
     );
   }
 
-  // Fetch commonly reports network failures as TypeError.
-  if (error instanceof TypeError) {
-    return true;
-  }
-
-  return false;
+  // Retry network/connection errors wrapped without an HTTP status.
+  return error instanceof TypeError || error instanceof Error;
 }
 
 /**
@@ -99,6 +96,10 @@ export function getMuseumErrorMessage(error: unknown): string {
 
   if (status !== undefined && status >= 500) {
     return "The museum service is temporarily unavailable. Please try again later.";
+  }
+
+  if (error instanceof RangeError) {
+    return "The requested artwork could not be found.";
   }
 
   if (error instanceof TypeError) {

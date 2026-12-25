@@ -3,28 +3,40 @@ import type { ArtistSummary } from "../types/artist";
 
 export const featuredArtworks: ArtworkSummary[] = [
   {
-    id: "girl-with-a-pearl-earring",
-    title: "Girl with a Pearl Earring",
-    artistName: "Johannes Vermeer",
-    date: "c. 1665",
-    imageAlt: "Girl with a Pearl Earring by Johannes Vermeer",
+    id: "136510",
+    title: "Water Lilies (Agapanthus)",
+    artistName: "Claude Monet",
+    date: "c. 1915–26",
+    imageUrl: "https://openaccess-cdn.clevelandart.org/1960.81/1960.81_web.jpg",
+    imageAlt: "Water Lilies (Agapanthus) by Claude Monet",
+    museum: "The Cleveland Museum of Art",
     classification: "Painting",
+    isPublicDomain: true,
   },
   {
-    id: "the-great-wave",
-    title: "The Great Wave off Kanagawa",
-    artistName: "Katsushika Hokusai",
-    date: "c. 1831",
-    imageAlt: "The Great Wave off Kanagawa by Katsushika Hokusai",
-    classification: "Woodblock print",
-  },
-  {
-    id: "the-starry-night",
-    title: "The Starry Night",
+    id: "125249",
+    title: "The Large Plane Trees (Road Menders at Saint-Rémy)",
     artistName: "Vincent van Gogh",
     date: "1889",
-    imageAlt: "The Starry Night by Vincent van Gogh",
+    imageUrl: "https://openaccess-cdn.clevelandart.org/1947.209/1947.209_web.jpg",
+    imageAlt:
+      "The Large Plane Trees (Road Menders at Saint-Rémy) by Vincent van Gogh",
+    museum: "The Cleveland Museum of Art",
     classification: "Painting",
+    isPublicDomain: true,
+  },
+  {
+    id: "122351",
+    title:
+      "The Burning of the Houses of Lords and Commons, 16 October 1834",
+    artistName: "Joseph Mallord William Turner",
+    date: "1835",
+    imageUrl: "https://openaccess-cdn.clevelandart.org/1942.647/1942.647_web.jpg",
+    imageAlt:
+      "The Burning of the Houses of Lords and Commons, 16 October 1834 by Joseph Mallord William Turner",
+    museum: "The Cleveland Museum of Art",
+    classification: "Painting",
+    isPublicDomain: true,
   },
 ];
 

@@ -1,4 +1,3 @@
-
 export interface MuseumSource {
   provider: string;
   museumName: string;
@@ -27,6 +26,7 @@ export interface MuseumArtwork {
   medium?: string;
   dimensions?: string;
   classification?: string;
+  description?: string;
 
   isPublicDomain: boolean;
   isHighlight: boolean;
@@ -72,4 +72,20 @@ export interface MuseumSearchParams {
 
   dateBegin?: number;
   dateEnd?: number;
+}
+
+export interface MuseumArtist {
+  id: string;
+  originalId: string;
+  name: string;
+  nationality?: string;
+  lifespan?: string;
+  description?: string;
+  biography?: string;
+  artworkCount?: number;
+}
+
+export interface MuseumArtistSearchResult {
+  total: number;
+  artists: MuseumArtist[];
 }

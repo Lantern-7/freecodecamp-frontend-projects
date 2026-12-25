@@ -3,6 +3,7 @@ import { ArrowLeft, ExternalLink, Maximize2 } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { ApiErrorState } from "../components/common/ApiErrorState";
+import { ExpandableText } from "../components/common/ExpandableText";
 import { Container } from "../components/ui/Container";
 import { ArtworkMetadataList } from "../features/artworks/components/ArtworkMetadataList";
 import { ArtworkViewerModal } from "../features/artworks/components/ArtworkViewerModal";
@@ -191,6 +192,14 @@ function ArtworkDetailContent({
             <p className="mt-1 text-sm text-muted">{artwork.artistBio}</p>
           )}
 
+          {artwork.description && (
+            <ExpandableText
+              text={artwork.description}
+              chunkSize={320}
+              className="mt-5"
+            />
+          )}
+
           <div className="mt-8">
             <ArtworkMetadataList artwork={artwork} />
           </div>
@@ -214,7 +223,7 @@ function ArtworkDetailContent({
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-sm border border-border px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-accent hover:text-accent"
               >
-                View at The Met
+                View at {artwork.source.museumName}
                 <ExternalLink size={15} aria-hidden="true" />
               </a>
             )}

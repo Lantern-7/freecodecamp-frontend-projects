@@ -1,4 +1,3 @@
-
 import type { MuseumSearchParams } from "../types";
 
 /**
@@ -26,4 +25,19 @@ export const museumQueryKeys = {
 
   departments: () =>
     [...museumQueryKeys.all, "departments"] as const,
+
+  artists: () => [...museumQueryKeys.all, "artists"] as const,
+
+  artistSearches: () => [...museumQueryKeys.artists(), "search"] as const,
+
+  artistSearch: (name: string, skip = 0, limit = 18) =>
+    [...museumQueryKeys.artistSearches(), { name, skip, limit }] as const,
+
+  artistDetails: () => [...museumQueryKeys.artists(), "detail"] as const,
+
+  artistDetail: (originalId: string) =>
+    [...museumQueryKeys.artistDetails(), originalId] as const,
+
+  artistArtworks: (artistName: string) =>
+    [...museumQueryKeys.artists(), "artworks", artistName] as const,
 };

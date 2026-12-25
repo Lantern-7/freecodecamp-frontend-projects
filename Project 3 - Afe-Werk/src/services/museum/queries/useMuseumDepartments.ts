@@ -1,7 +1,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { metMuseumService } from "../met/met.service";
+import { clevelandMuseumService } from "../cleveland/cleveland.service";
 import { museumQueryKeys } from "./museum.query-keys";
 import {
   museumQueryRetry,
@@ -16,7 +16,7 @@ export function useMuseumDepartments() {
     queryKey: museumQueryKeys.departments(),
 
     queryFn: ({ signal }) =>
-      metMuseumService.getDepartments(signal),
+      clevelandMuseumService.getDepartments(signal),
 
     staleTime: 1000 * 60 * 60 * 24,
 

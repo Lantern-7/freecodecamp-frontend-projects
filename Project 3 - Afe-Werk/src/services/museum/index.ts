@@ -1,4 +1,3 @@
-
 import type {
   MuseumArtwork,
   MuseumDepartment,
@@ -8,6 +7,8 @@ import type {
 
 // Re-export shared museum types for other modules.
 export type {
+  MuseumArtist,
+  MuseumArtistSearchResult,
   MuseumArtwork,
   MuseumDepartment,
   MuseumSearchParams,
