@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router";
 import { MainLayout } from "../components/layout/MainLayout";
 import { PagePlaceholder } from "../pages/PagePlaceholder";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import ExplorePage from "../pages/ExplorePage";
 
 export function AppRouter() {
   return (
@@ -12,15 +13,7 @@ export function AppRouter() {
         {/* Main pages */}
         <Route index element={<HomePage />} />
 
-        <Route
-          path="/explore"
-          element={
-            <PagePlaceholder
-              title="Explore Artworks"
-              description="Discover artworks from museums around the world."
-            />
-          }
-        />
+        <Route path="/explore" element={<ExplorePage />} />
 
         {/* Artwork pages */}
         <Route

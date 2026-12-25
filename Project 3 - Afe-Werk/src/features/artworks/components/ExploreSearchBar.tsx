@@ -29,20 +29,28 @@ export function ExploreSearchBar({
     setInputValue(query);
   }, [query]);
 
-  // Trigger URL/search update after user pauses typing
+  // Trigger URL/search update only after inputValue has settled into a non-empty debouncedValue
   useEffect(() => {
-    const trimmed = debouncedValue.trim();
-    const target = trimmed.length > 0 ? trimmed : DEFAULT_EXPLORE_QUERY;
-
-    if (target !== query) {
-      onQueryChange(target);
+    if (debouncedValue !== inputValue) {
+      return;
     }
-  }, [debouncedValue, query, onQueryChange]);
+
+    const trimmed = debouncedValue.trim();
+    if (trimmed.length === 0) {
+      return;
+    }
+
+    if (trimmed !== query) {
+      onQueryChange(trimmed);
+    }
+  }, [debouncedValue, inputValue, query, onQueryChange]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmed = inputValue.trim();
-    onQueryChange(trimmed.length > 0 ? trimmed : DEFAULT_EXPLORE_QUERY);
+    const target = trimmed.length > 0 ? trimmed : DEFAULT_EXPLORE_QUERY;
+    setInputValue(target);
+    onQueryChange(target);
   }
 
   function handleClear() {
