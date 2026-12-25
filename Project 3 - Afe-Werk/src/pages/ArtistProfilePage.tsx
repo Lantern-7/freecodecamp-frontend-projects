@@ -9,7 +9,11 @@ import { ExpandableText } from "../components/common/ExpandableText";
 import { Container } from "../components/ui/Container";
 import { getArtistById } from "../features/artists/data/artistsData";
 import { toArtworkSummary } from "../features/artworks/utils/toArtworkSummary";
-import { useArtist, useArtistArtworks } from "../services/museum/queries";
+import {
+  useArtist,
+  useArtistArtworks,
+  useArtistPortrait,
+} from "../services/museum/queries";
 
 export default function ArtistProfilePage() {
   const { artistId } = useParams<{ artistId: string }>();
@@ -34,6 +38,12 @@ export default function ArtistProfilePage() {
     shouldFetchWorks ? resolvedName : undefined,
     6,
   );
+  const portraitQuery = useArtistPortrait(
+    resolvedName,
+    !curatedArtist?.imageUrl,
+  );
+  const resolvedPortraitUrl =
+    curatedArtist?.imageUrl ?? portraitQuery.data ?? undefined;
 
   const artworkSummaries = useMemo(
     () => (worksQuery.data ? worksQuery.data.map(toArtworkSummary) : []),
@@ -103,11 +113,25 @@ export default function ArtistProfilePage() {
         {/* Artist Header & Biography */}
         <div className="grid grid-cols-1 gap-10 border-b border-border pb-14 lg:grid-cols-[280px_1fr] lg:items-start">
           <div className="relative aspect-[4/5] overflow-hidden border border-border bg-surface-raised">
-            <div className="flex h-full items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 flex items-center justify-center"
+            >
               <span className="font-serif text-6xl text-accent">
                 {initials}
               </span>
             </div>
+
+            {resolvedPortraitUrl && (
+              <img
+                src={resolvedPortraitUrl}
+                alt={`Portrait of ${resolvedName}`}
+                className="relative z-10 h-full w-full object-cover object-top"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                }}
+              />
+            )}
           </div>
 
           <div>

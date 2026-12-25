@@ -1,6 +1,8 @@
 
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 import { Card } from "../ui/Card";
+import { useArtistPortrait } from "../../services/museum/queries";
 import type { ArtistSummary } from "../../types/artist";
 
 interface ArtistCardProps {
@@ -8,21 +10,28 @@ interface ArtistCardProps {
 }
 
 export function ArtistCard({ artist }: ArtistCardProps) {
+  const portraitQuery = useArtistPortrait(artist.name, !artist.imageUrl);
+  const resolvedImageUrl = artist.imageUrl ?? portraitQuery.data ?? undefined;
+
   const initials = artist.name
     .split(" ")
     .map((part) => part[0])
     .slice(0, 2)
     .join("");
 
+  const metaLine = [artist.nationality, artist.lifespan]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <Link
       to={`/artists/${encodeURIComponent(artist.id)}`}
-      className="group block"
+      className="group block h-full"
       aria-label={`View profile of ${artist.name}`}
     >
       <Card
         interactive
-        className="border-transparent bg-transparent"
+        className="flex h-full flex-col transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-surface-raised"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-surface-raised">
           <div
@@ -34,12 +43,12 @@ export function ArtistCard({ artist }: ArtistCardProps) {
             </span>
           </div>
 
-          {artist.imageUrl && (
+          {resolvedImageUrl && (
             <img
-              src={artist.imageUrl}
+              src={resolvedImageUrl}
               alt={artist.imageAlt || artist.name}
               loading="lazy"
-              className="relative z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="relative z-10 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
               onError={(event) => {
                 event.currentTarget.style.display = "none";
               }}
@@ -47,26 +56,31 @@ export function ArtistCard({ artist }: ArtistCardProps) {
           )}
         </div>
 
-        <div className="pt-4">
-          <h3 className="font-serif text-lg text-foreground transition-colors group-hover:text-accent">
-            {artist.name}
-          </h3>
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            {metaLine && (
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                {metaLine}
+              </p>
+            )}
 
-          {artist.lifespan && (
-            <p className="mt-1 text-xs text-muted">
-              {artist.lifespan}
+            <h3 className="mt-2 font-serif text-xl text-foreground transition-colors group-hover:text-accent">
+              {artist.name}
+            </h3>
+
+            <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">
+              {artist.description}
             </p>
-          )}
+          </div>
 
-          {artist.nationality && (
-            <p className="mt-1 text-sm text-muted">
-              {artist.nationality}
-            </p>
-          )}
-
-          <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">
-            {artist.description}
-          </p>
+          <div className="mt-5 flex items-center justify-between border-t border-border pt-3 text-xs font-medium text-muted transition-colors group-hover:text-foreground">
+            <span>View artist profile</span>
+            <ArrowUpRight
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+            />
+          </div>
         </div>
       </Card>
     </Link>

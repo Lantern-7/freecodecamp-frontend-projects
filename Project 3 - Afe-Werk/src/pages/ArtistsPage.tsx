@@ -45,7 +45,6 @@ export default function ArtistsPage() {
       nationality: artist.nationality,
       description:
         artist.biography ??
-        artist.description ??
         "Explore artworks and historical context in the museum archive.",
     }));
   }, [artistsQuery.data]);
