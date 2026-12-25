@@ -1,3 +1,4 @@
+
 export interface MuseumSource {
   provider: string;
   museumName: string;
@@ -12,6 +13,7 @@ export interface MuseumArtwork {
   title: string;
   artistName: string;
   artistBio?: string;
+  artistNationality?: string;
 
   date: string;
   period?: string;
@@ -30,6 +32,7 @@ export interface MuseumArtwork {
   isHighlight: boolean;
 
   creditLine?: string;
+  rightsAndReproduction?: string;
 }
 
 export interface MuseumDepartment {

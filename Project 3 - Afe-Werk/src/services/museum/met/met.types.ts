@@ -1,3 +1,4 @@
+
 export interface MetSearchResponse {
   total: number;
   objectIDs: number[] | null;
@@ -20,6 +21,7 @@ export interface MetArtworkResponse {
 
   artistDisplayName?: string | null;
   artistDisplayBio?: string | null;
+  artistNationality?: string | null;
 
   objectDate?: string | null;
   medium?: string | null;
@@ -27,6 +29,7 @@ export interface MetArtworkResponse {
   classification?: string | null;
 
   creditLine?: string | null;
+  rightsAndReproduction?: string | null;
   objectURL?: string | null;
 }
 
