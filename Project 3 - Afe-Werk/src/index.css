@@ -79,7 +79,31 @@ img {
   background: var(--color-accent);
 }
 
+/* Prevent content from hiding behind the sticky header
+   when navigating to anchored sections. */
+section[id],
+main[id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Make keyboard focus visible and consistent. */
 :focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+  outline-offset: 4px;
+}
+
+/* Avoid unwanted transitions when users request reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }

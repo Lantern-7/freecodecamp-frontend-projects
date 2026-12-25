@@ -1,7 +1,13 @@
 
 import { useEffect, useState } from "react";
+import {
+  Bookmark,
+  GitCompareArrows,
+  Menu,
+  Search,
+  X,
+} from "lucide-react";
 import { Link, NavLink } from "react-router";
-import { Menu, X, Search, Bookmark } from "lucide-react";
 
 import {
   primaryNavigation,
@@ -16,7 +22,7 @@ export function MobileNavigation() {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        closeMenu();
+        setIsOpen(false);
       }
     }
 
@@ -27,97 +33,97 @@ export function MobileNavigation() {
     };
   }, []);
 
+  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `block rounded-sm py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+      isActive
+        ? "font-semibold text-accent"
+        : "text-muted hover:text-foreground"
+    }`;
+
   return (
-    <div className="relative">
+    <div className="relative xl:hidden">
+      {/* Mobile menu toggle */}
       <button
         type="button"
         aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
         aria-expanded={isOpen}
         aria-controls="mobile-navigation"
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-foreground transition-colors hover:bg-surface"
+        onClick={() => setIsOpen((previous) => !previous)}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-sm text-foreground transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
       >
-        {isOpen ? <X size={21} /> : <Menu size={21} />}
+        {isOpen ? (
+          <X size={23} aria-hidden="true" />
+        ) : (
+          <Menu size={23} aria-hidden="true" />
+        )}
       </button>
 
+      {/* Expandable mobile navigation */}
       {isOpen && (
-        <div
+        <nav
           id="mobile-navigation"
-          className="absolute right-0 top-14 z-50 w-[min(88vw,360px)] border border-border bg-surface p-5 shadow-2xl"
+          aria-label="Mobile navigation"
+          className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100vh-6rem)] w-[min(90vw,24rem)] overflow-y-auto border border-border bg-background px-5 pb-7 pt-4 shadow-xl sm:px-8"
         >
-          <nav aria-label="Mobile navigation">
-            <div className="flex flex-col gap-1">
-              {primaryNavigation.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  end={item.path === "/"}
-                  onClick={closeMenu}
-                  className={({ isActive }) =>
-                    `rounded-sm px-3 py-3 text-sm transition-colors ${
-                      isActive
-                        ? "bg-surface-raised text-accent"
-                        : "text-muted hover:bg-surface-raised hover:text-foreground"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-
-            <div className="my-4 border-t border-border" />
-
-            <div className="flex flex-col gap-1">
-              {secondaryNavigation.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={closeMenu}
-                  className={({ isActive }) =>
-                    `rounded-sm px-3 py-3 text-sm transition-colors ${
-                      isActive
-                        ? "bg-surface-raised text-accent"
-                        : "text-muted hover:bg-surface-raised hover:text-foreground"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </div>
-
-            <div className="my-4 border-t border-border" />
-
-            <div className="grid grid-cols-2 gap-3">
-              <Link
-                to="/explore"
+          {/* Primary navigation */}
+          <div className="border-b border-border pb-4">
+            {primaryNavigation.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/"}
                 onClick={closeMenu}
-                className="flex items-center justify-center gap-2 border border-border px-3 py-3 text-xs text-foreground hover:bg-surface-raised"
+                className={navLinkClass}
               >
-                <Search size={15} />
-                Search
-              </Link>
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
 
-              <Link
-                to="/collections"
+          {/* Secondary navigation */}
+          <div className="border-b border-border py-4">
+            {secondaryNavigation.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
                 onClick={closeMenu}
-                className="flex items-center justify-center gap-2 border border-border px-3 py-3 text-xs text-foreground hover:bg-surface-raised"
+                className={navLinkClass}
               >
-                <Bookmark size={15} />
-                Collections
-              </Link>
-            </div>
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+
+          {/* Additional navigation actions */}
+          <div className="flex flex-col gap-1 pt-4">
+            <Link
+              to="/explore"
+              onClick={closeMenu}
+              className="flex items-center gap-3 rounded-sm py-3 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Search size={17} aria-hidden="true" />
+              Search and explore artworks
+            </Link>
+
+            <Link
+              to="/collections"
+              onClick={closeMenu}
+              className="flex items-center gap-3 rounded-sm py-3 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <Bookmark size={17} aria-hidden="true" />
+              My collections
+            </Link>
 
             <Link
               to="/compare"
               onClick={closeMenu}
-              className="mt-3 flex w-full items-center justify-center bg-accent px-4 py-3 text-sm font-semibold text-background transition-colors hover:bg-[#c9ad78]"
+              className="flex items-center gap-3 rounded-sm py-3 text-sm text-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              Compare Artworks
+              <GitCompareArrows size={17} aria-hidden="true" />
+              Compare artworks
             </Link>
-          </nav>
-        </div>
+          </div>
+        </nav>
       )}
     </div>
   );
